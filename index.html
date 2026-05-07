@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mapa da Atividade Física dos Açores</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#public" aria-label="Página inicial">
+          <span class="brand-mark">AF</span>
+          <span>
+            <strong>Mapa da Atividade Física dos Açores</strong>
+            <small>Consulta pública de espaços, clubes e programas</small>
+          </span>
+        </a>
+        <nav class="topnav" aria-label="Navegação principal">
+          <a href="#public" data-route="public">Consulta</a>
+          <a href="#admin" data-route="admin">Gestão</a>
+        </nav>
+      </header>
+
+      <main>
+        <section id="public-view" class="view active-view" aria-label="Consulta pública">
+          <aside class="panel public-panel">
+            <div class="intro-block">
+              <p class="eyebrow">Arquipélago dos Açores</p>
+              <h1>Mapa da Atividade Física dos Açores</h1>
+              <p>Encontra espaços, clubes, trilhos, ginásios e programas de atividade física perto de ti.</p>
+            </div>
+
+            <form id="filters-form" class="filters" aria-label="Filtros do mapa">
+              <label>
+                Ilha
+                <select id="filter-island" name="island">
+                  <option value="">Todas</option>
+                </select>
+              </label>
+              <label>
+                Concelho
+                <select id="filter-municipality" name="municipality">
+                  <option value="">Todos</option>
+                </select>
+              </label>
+              <label>
+                Freguesia
+                <select id="filter-parish" name="parish">
+                  <option value="">Todas</option>
+                </select>
+              </label>
+              <label>
+                Tipo de local
+                <select id="filter-type" name="type">
+                  <option value="">Todos</option>
+                </select>
+              </label>
+              <label>
+                Atividade
+                <select id="filter-activity" name="activity">
+                  <option value="">Todas</option>
+                </select>
+              </label>
+              <label>
+                Faixa etária
+                <select id="filter-age" name="age">
+                  <option value="">Todas</option>
+                </select>
+              </label>
+              <div class="filter-row">
+                <label class="checkbox-label">
+                  <input id="filter-accessible" type="checkbox" />
+                  Acessível
+                </label>
+                <label class="checkbox-label">
+                  <input id="filter-free" type="checkbox" />
+                  Gratuito
+                </label>
+              </div>
+              <button class="secondary-button" type="button" id="clear-filters">Limpar filtros</button>
+            </form>
+
+            <div class="action-row">
+              <button class="primary-button" type="button" data-open-modal="suggestion-modal">Sugerir novo ponto</button>
+              <button class="secondary-button" type="button" id="toggle-list">Ver lista</button>
+            </div>
+
+            <section class="list-section" aria-label="Pontos visíveis">
+              <div class="section-heading">
+                <h2>Pontos visíveis</h2>
+                <span id="visible-count">0</span>
+              </div>
+              <div id="points-list" class="points-list"></div>
+            </section>
+          </aside>
+
+          <section class="explorer-area" aria-label="Consulta geográfica">
+            <div class="explorer-toolbar">
+              <button id="back-level" class="icon-button" type="button" title="Voltar na navegação" aria-label="Voltar">←</button>
+              <div>
+                <strong id="map-level-title">Açores</strong>
+                <span id="map-level-subtitle">Escolhe uma ilha, concelho ou freguesia.</span>
+              </div>
+            </div>
+            <div id="geo-browser" class="geo-browser"></div>
+            <div id="details-panel" class="details-panel" hidden></div>
+          </section>
+        </section>
+
+        <section id="admin-view" class="view" aria-label="Área de gestão">
+          <div class="admin-layout">
+            <aside class="panel admin-sidebar">
+              <h1>Área de gestão</h1>
+              <p class="muted">Acesso reservado ao gestor da plataforma.</p>
+              <form id="login-form" class="login-form">
+                <label>
+                  Email
+                  <input type="email" id="admin-email" value="gestor@azores.pt" required />
+                </label>
+                <label>
+                  Palavra-passe
+                  <input type="password" id="admin-password" value="demo123" required />
+                </label>
+                <button class="primary-button" type="submit">Iniciar sessão</button>
+              </form>
+              <div id="admin-session" class="admin-session" hidden>
+                <p>Sessão iniciada como <strong>gestor</strong>.</p>
+                <button class="secondary-button" id="logout-admin" type="button">Terminar sessão</button>
+              </div>
+            </aside>
+            <section id="admin-content" class="admin-content" aria-live="polite"></section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="suggestion-modal" class="modal">
+      <form id="suggestion-form" method="dialog" class="modal-card">
+        <div class="modal-header">
+          <h2>Sugerir novo ponto de atividade física</h2>
+          <button type="button" class="icon-button" data-close-modal aria-label="Fechar">×</button>
+        </div>
+        <div class="form-grid">
+          <label>Nome do ponto<input name="proposed_name" required /></label>
+          <label>Tipo de ponto<select name="proposed_type" required></select></label>
+          <label>Ilha<select name="island" required></select></label>
+          <label>Concelho<select name="municipality" required></select></label>
+          <label>Freguesia<select name="parish" required></select></label>
+          <label>Morada<input name="address" required /></label>
+          <label>Latitude<input name="latitude" type="number" step="0.000001" /></label>
+          <label>Longitude<input name="longitude" type="number" step="0.000001" /></label>
+          <label>Entidade responsável<input name="responsible_entity" /></label>
+          <label>Pessoa de contacto<input name="contact_person" /></label>
+          <label>Telefone<input name="phone" /></label>
+          <label>Email<input name="email" type="email" /></label>
+          <label>Website ou rede social<input name="website" type="url" /></label>
+        </div>
+        <fieldset class="schedule-fieldset">
+          <legend>Horário de funcionamento</legend>
+          <div class="schedule-grid">
+            <label>Dias úteis - abertura<select name="opening_weekdays_open" data-time-select></select></label>
+            <label>Dias úteis - encerramento<select name="opening_weekdays_close" data-time-select></select></label>
+            <label>Sábado - abertura<select name="opening_saturday_open" data-time-select></select></label>
+            <label>Sábado - encerramento<select name="opening_saturday_close" data-time-select></select></label>
+            <label>Domingo/feriados - abertura<select name="opening_sunday_open" data-time-select></select></label>
+            <label>Domingo/feriados - encerramento<select name="opening_sunday_close" data-time-select></select></label>
+            <label>Almoço - início de encerramento<select name="lunch_closure_start" data-time-select="optional"></select></label>
+            <label>Almoço - fim de encerramento<select name="lunch_closure_end" data-time-select="optional"></select></label>
+            <label>Jantar - início de encerramento<select name="dinner_closure_start" data-time-select="optional"></select></label>
+            <label>Jantar - fim de encerramento<select name="dinner_closure_end" data-time-select="optional"></select></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Atividades disponíveis</legend>
+          <div id="suggestion-activities" class="choice-grid"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Faixas etárias adequadas</legend>
+          <div id="suggestion-age-groups" class="choice-grid"></div>
+        </fieldset>
+        <label>Descrição resumida<textarea name="description" required></textarea></label>
+        <label>Percentagem de desconto<select name="discount_percent"></select></label>
+        <label>Descontos disponíveis<textarea name="discounts" placeholder="Ex.: desconto sénior, estudante, família, cartão municipal, protocolos ou gratuito em horários específicos."></textarea></label>
+        <label>Observações<textarea name="observations"></textarea></label>
+        <label>
+          Imagem pública opcional do ponto
+          <input name="attachment" type="file" accept="image/*" />
+          <small class="field-help">Esta imagem poderá ficar visível na ficha pública do ponto de atividade física após validação do gestor.</small>
+        </label>
+        <label class="checkbox-label spam-check"><input name="human_check" type="checkbox" required /> Confirmo que esta sugestão é legítima.</label>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-modal>Cancelar</button>
+          <button class="primary-button" type="submit">Submeter sugestão</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="report-modal" class="modal">
+      <form id="report-form" method="dialog" class="modal-card">
+        <div class="modal-header">
+          <h2>Denunciar informação incorreta</h2>
+          <button type="button" class="icon-button" data-close-modal aria-label="Fechar">×</button>
+        </div>
+        <input type="hidden" name="point_id" />
+        <label>
+          Motivo da denúncia
+          <select name="report_reason" required>
+          </select>
+        </label>
+        <label>Descrição da denúncia<textarea name="report_description" required></textarea></label>
+        <div class="form-grid">
+          <label>Nome, opcional<input name="reporter_name" /></label>
+          <label>Email, opcional<input name="reporter_email" type="email" /></label>
+        </div>
+        <label>Anexo opcional<input name="attachment" type="file" /></label>
+        <label class="checkbox-label spam-check"><input name="human_check" type="checkbox" required /> Confirmo que esta denúncia é legítima.</label>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-modal>Cancelar</button>
+          <button class="primary-button" type="submit">Enviar denúncia</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="edit-point-modal" class="modal wide-modal">
+      <form id="edit-point-form" method="dialog" class="modal-card">
+        <div class="modal-header">
+          <h2>Editar ponto de atividade física</h2>
+          <button type="button" class="icon-button" data-close-modal aria-label="Fechar">×</button>
+        </div>
+        <input type="hidden" name="id" />
+        <div id="edit-point-fields"></div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-modal>Cancelar</button>
+          <button class="primary-button" type="submit">Guardar alterações</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="edit-suggestion-modal" class="modal wide-modal">
+      <form id="edit-suggestion-form" method="dialog" class="modal-card">
+        <div class="modal-header">
+          <h2>Editar sugestão de ponto</h2>
+          <button type="button" class="icon-button" data-close-modal aria-label="Fechar">×</button>
+        </div>
+        <input type="hidden" name="id" />
+        <div id="edit-suggestion-fields"></div>
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" data-close-modal>Cancelar</button>
+          <button class="primary-button" type="submit">Guardar sugestão</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="toast-template">
+      <div class="toast" role="status"></div>
+    </template>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
